@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Викторина ко Дню Конституции РФ</title>
+<style>
+  :root {
+    --blue: #0039a6;
+    --blue-dark: #002a7a;
+    --blue-soft: #eef3ff;
+    --red: #d52b1e;
+    --red-dark: #a81f15;
+    --red-soft: #fdeaea;
+    --green: #2e9e44;
+    --green-dark: #247a35;
+    --green-soft: #e6f7ea;
+    --border: #ddd;
+    --text: #222;
+    --muted: #666;
+    --radius: 10px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, var(--blue) 0%, var(--red) 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    color: var(--text);
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 18px;
+    max-width: 680px;
+    width: 100%;
+    padding: 32px 28px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .3);
+  }
+
+  h1 { font-size: 1.5rem; color: var(--blue); text-align: center; margin-bottom: 8px; }
+  .subtitle { text-align: center; color: var(--muted); font-size: .95rem; margin-bottom: 24px; }
+  .hidden { display: none !important; }
+
+  /* Кнопки и поля ввода */
+  .btn {
+    width: 100%;
+    padding: 14px 20px;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s, opacity .2s;
+    color: #fff;
+  }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .btn-primary { background: var(--blue); }
+  .btn-primary:hover:not(:disabled) { background: var(--blue-dark); }
+  .btn-success { background: var(--green); }
+  .btn-success:hover:not(:disabled) { background: var(--green-dark); }
+  .btn-report { background: #4a5568; }
+  .btn-report:hover:not(:disabled) { background: #2d3748; }
+  .btn-vk { background: #0077ff; }
+  .btn-vk:hover:not(:disabled) { background: #005fcc; }
+  .btn-danger { background: var(--red); }
+  .btn-danger:hover:not(:disabled) { background: var(--red-dark); }
+  .btn-warn { background: #e0982b; }
+  .btn-warn:hover:not(:disabled) { background: #c27f1b; }
+
+  .input {
+    width: 100%;
+    padding: 13px 15px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 1rem;
+    outline: none;
+    transition: border-color .2s, background-color .2s;
+    background: #fff;
+    color: var(--text);
+  }
+  .input:focus { border-color: var(--blue); }
+
+  .is-correct { border-color: var(--green) !important; background: var(--green-soft) !important; }
+  .is-wrong { border-color: var(--red) !important; background: var(--red-soft) !important; }
+
+  /* Стартовый экран */
+  .start-screen { text-align: center; }
+  .start-screen h2 { color: var(--blue); margin-bottom: 10px; }
+  .start-screen p { color: #555; margin-bottom: 22px; font-size: .95rem; }
+  .field { text-align: left; margin-bottom: 16px; }
+  .field label { display: block; font-size: .9rem; color: #333; margin-bottom: 6px; font-weight: 600; }
+  .start-btn { margin-top: 10px; padding: 15px; font-size: 1.05rem; }
+
+  /* Экран викторины */
+  .progress-wrap { background: #eee; border-radius: 8px; height: 10px; margin-bottom: 8px; overflow: hidden; }
+  .progress-bar {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--blue), var(--red));
+    transition: width .3s ease;
+  }
+  .meta { display: flex; justify-content: space-between; font-size: .85rem; color: #555; margin-bottom: 20px; }
+  .qtype {
+    display: inline-block;
+    font-size: .75rem;
+    background: var(--blue-soft);
+    color: var(--blue);
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .question { font-size: 1.15rem; font-weight: 600; margin-bottom: 18px; line-height: 1.4; }
+  .hint { font-size: .85rem; color: #777; margin-bottom: 10px; font-style: italic; }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    padding: 14px 16px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: border-color .2s, background-color .2s;
+    background: #fafafa;
+    font-size: 1rem;
+    text-align: left;
+    color: var(--text);
+  }
+  .option:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-soft); }
+  .option:disabled { cursor: default; }
+  .option.selected { border-color: var(--blue); background: var(--blue-soft); }
+
+  .match-row { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+  .match-left { flex: 1; padding: 12px; background: #f0f4ff; border-radius: 8px; font-size: .95rem; }
+  .match-select { flex: 1; cursor: pointer; }
+
+  .order-list { display: flex; flex-direction: column; gap: 8px; }
+  .order-item {
+    padding: 12px 14px;
+    background: #fafafa;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: .95rem;
+    transition: border-color .2s, background-color .2s;
+  }
+  .order-num {
+    min-width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .8rem;
+    font-weight: 600;
+  }
+  .order-text { flex: 1; }
+  .order-controls { display: flex; flex-direction: column; gap: 2px; }
+  .arrow-btn {
+    width: 34px;
+    height: 26px;
+    border: 2px solid var(--border);
+    background: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: .8rem;
+    line-height: 1;
+    color: #333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color .15s, background-color .15s;
+  }
+  .arrow-btn:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-soft); }
+  .arrow-btn:disabled { opacity: .3; cursor: default; }
+
+  .tf-row {
+    padding: 12px 14px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    background: #fafafa;
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color .2s, background-color .2s;
+  }
+  .tf-text { font-size: .95rem; line-height: 1.35; }
+  .tf-actions { display: flex; gap: 8px; }
+  .tf-btn {
+    flex: 1;
+    padding: 9px 12px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    font-size: .9rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text);
+    transition: all .15s;
+  }
+  .tf-btn:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-soft); }
+  .tf-btn.selected { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+  .tf-btn:disabled { cursor: default; }
+
+  .check-btn { margin-top: 16px; }
+  .next-btn { margin-top: 20px; }
+
+  /* Экран результатов */
+  .result { text-align: center; }
+  .result h2 { color: var(--blue); margin-bottom: 6px; }
+  .result .who { color: #555; margin-bottom: 16px; font-size: .95rem; }
+  .score-big { font-size: 3rem; font-weight: 700; color: var(--red); margin: 10px 0; }
+  .verdict { font-size: 1.1rem; margin-bottom: 18px; color: #333; }
+  .result-actions { display: flex; flex-direction: column; gap: 10px; }
+
+  .diploma-canvas {
+    width: 100%;
+    max-width: 640px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .15);
+    margin: 0 auto 20px;
+    display: block;
+  }
+
+  .send-status {
+    margin: 0 0 18px;
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    font-size: .9rem;
+    text-align: left;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .send-status.ok { background: var(--green-soft); color: #1e6e2e; border: 1px solid #b7e2c0; }
+  .send-status.err { background: var(--red-soft); color: var(--red-dark); border: 1px solid #f5c6c2; }
+  .send-status.loading { background: var(--blue-soft); color: var(--blue); border: 1px solid #c7d6f5; }
+  .spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 520px) {
+    .card { padding: 22px 18px; }
+    .match-row { flex-direction: column; align-items: stretch; }
+  }
+</style>
+</head>
+<body>
+
+<img id="gerbImg" src="gerb.png" alt="" class="hidden">
+
+<div class="card">
+  <!-- ЭКРАН 1: СТАРТ -->
+  <section id="startScreen" class="start-screen">
+    <h1>День Конституции РФ</h1>
+    <p class="subtitle">Онлайн-викторина · 30 заданий разных типов</p>
+    <h2>Добро пожаловать!</h2>
+    <p>Представьтесь — по итогам вы получите именную грамоту, а результат попадёт в общую статистику.</p>
+
+    <div class="field">
+      <label for="lastNameInput">Фамилия *</label>
+      <input type="text" id="lastNameInput" class="input" placeholder="Например: Иванов" maxlength="40" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="nameInput">Имя *</label>
+      <input type="text" id="nameInput" class="input" placeholder="Например: Иван" maxlength="40" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="classInput">Класс *</label>
+      <input type="text" id="classInput" class="input" placeholder="Например: 9А" maxlength="20" autocomplete="off">
+    </div>
+    <button type="button" class="btn btn-primary start-btn" id="startBtn" disabled>Начать викторину →</button>
+  </section>
+
+  <!-- ЭКРАН 2: ВИКТОРИНА -->
+  <section id="quiz" class="hidden">
+    <h1>День Конституции РФ</h1>
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="meta">
+      <span id="counter">Задание 1 из 30</span>
+      <span id="score">Правильно: 0</span>
+    </div>
+    <span class="qtype" id="qtype"></span>
+    <div class="question" id="questionText"></div>
+    <div id="answerArea"></div>
+    <button type="button" class="btn btn-primary next-btn hidden" id="nextBtn">Далее →</button>
+  </section>
+
+  <!-- ЭКРАН 3: РЕЗУЛЬТАТ -->
+  <section id="result" class="result hidden">
+    <h2>Викторина завершена!</h2>
+    <div class="who" id="whoResult"></div>
+    <div class="score-big" id="finalScore">0 / 30</div>
+    <div class="verdict" id="verdict"></div>
+
+    <div id="sendStatus" class="send-status loading">
+      <div class="spinner"></div>
+      <span>Отправляем результат…</span>
+    </div>
+
+    <canvas id="diplomaCanvas" width="1000" height="700" class="diploma-canvas"></canvas>
+
+    <div class="result-actions">
+      <button type="button" class="btn btn-success" id="downloadBtn">⬇️ Скачать грамоту (PNG)</button>
+      <button type="button" class="btn btn-report" id="reportBtn">📄 Скачать отчёт (.txt)</button>
+      <button type="button" class="btn btn-vk" id="shareBtn">Поделиться в ВК</button>
+      <button type="button" class="btn btn-warn hidden" id="retryBtn">🔄 Отправить результат ещё раз</button>
+      <button type="button" class="btn btn-danger" id="restartBtn">Пройти заново</button>
+    </div>
+  </section>
+</div>
+
+<script>
+/* =========================================================================
+   НАСТРОЙКИ
+   ========================================================================= */
+const GOOGLE_SCRIPT_URL = 'ВСТАВЬТЕ_СЮДА_URL_ВЕБ_ПРИЛОЖЕНИЯ';
+const SECRET = 'konst2024xyz';
+
+const LETTERS = ['А', 'Б', 'В', 'Г', 'Д'];
+const TYPE_LABELS = {
+  single: 'Один вариант',
+  text: 'Ввод текста',
+  multi: 'Несколько вариантов',
+  match: 'Сопоставление',
+  order: 'Хронология',
+  truefalse: 'Правда или миф'
+};
+
+/* =========================================================================
+   БАНК ЗАДАНИЙ (30 штук)
+   ========================================================================= */
+const QUESTIONS = [
+  { type: 'single', q: 'Когда была принята действующая Конституция РФ?', o: ['12 июня 1991 года', '12 декабря 1993 года', '1 января 1994 года', '7 ноября 1992 года'], a: 1 },
+  { type: 'single', q: 'Как называется всенародное голосование по проекту Конституции?', o: ['Выборы', 'Референдум', 'Плебисцит', 'Съезд'], a: 1 },
+  { type: 'single', q: 'Кто является гарантом Конституции РФ?', o: ['Правительство', 'Федеральное Собрание', 'Президент', 'Конституционный суд'], a: 2 },
+  { type: 'single', q: 'Какой день официально отмечается как День Конституции РФ?', o: ['12 июня', '12 декабря', '4 ноября', '1 сентября'], a: 1 },
+  { type: 'single', q: 'Сколько глав содержит Конституция РФ?', o: ['7', '9', '11', '5'], a: 1 },
+  { type: 'single', q: 'С какого возраста гражданин РФ имеет право участвовать в референдуме?', o: ['С 16 лет', 'С 18 лет', 'С 21 года', 'С 14 лет'], a: 1 },
+  { type: 'single', q: 'Какая глава Конституции закрепляет права и свободы человека?', o: ['Глава 1', 'Глава 2', 'Глава 3', 'Глава 4'], a: 1 },
+  { type: 'single', q: 'На сколько лет избирается Президент РФ?', o: ['На 4 года', 'На 5 лет', 'На 6 лет', 'На 7 лет'], a: 2 },
+  { type: 'single', q: 'Что является высшей ценностью согласно Конституции РФ?', o: ['Государство', 'Человек, его права и свободы', 'Собственность', 'Суверенитет'], a: 1 },
+  { type: 'single', q: 'Как называется парламент РФ?', o: ['Государственная Дума', 'Совет Федерации', 'Федеральное Собрание', 'Верховный Совет'], a: 2 },
+  { type: 'single', q: 'Сколько субъектов входит в состав РФ (на 2024 год)?', o: ['83', '85', '89', '92'], a: 2 },
+  { type: 'single', q: 'Каким образом Президент РФ вступает в должность?', o: ['Назначается парламентом', 'Приносит присягу народу', 'Назначается Конституционным судом', 'Избирается Государственной Думой'], a: 1 },
+  { type: 'single', q: 'В какие главы нельзя вносить поправки без созыва Конституционного Собрания?', o: ['Главы 1, 2 и 9', 'Глава 3', 'Глава 5', 'Все главы'], a: 0 },
+  { type: 'single', q: 'Какой орган осуществляет конституционный контроль в РФ?', o: ['Верховный Суд', 'Конституционный Суд', 'Прокуратура', 'Арбитражный Суд'], a: 1 },
+  { type: 'single', q: 'С какого возраста гражданин РФ может быть избран Президентом?', o: ['С 30 лет', 'С 35 лет', 'С 40 лет', 'С 25 лет'], a: 1 },
+  { type: 'single', q: 'Что означает принцип разделения властей?', o: ['Разделение на законодательную, исполнительную и судебную', 'Разделение на федеральную и региональную', 'Разделение на гражданскую и военную', 'Разделение на светскую и духовную'], a: 0 },
+  { type: 'single', q: 'Кто может быть избран депутатом Государственной Думы?', o: ['Гражданин РФ с 18 лет', 'Гражданин РФ с 21 года', 'Гражданин РФ с 25 лет', 'Гражданин РФ с 30 лет'], a: 1 },
+  { type: 'single', q: 'Как часто должны проводиться выборы в Государственную Думу?', o: ['Каждые 4 года', 'Каждые 5 лет', 'Каждые 6 лет', 'Каждые 7 лет'], a: 1 },
+  { type: 'single', q: 'Признаются ли в РФ идеология как государственная или обязательная?', o: ['Да, одна идеология обязательна', 'Нет, никакая идеология не может устанавливаться в качестве государственной', 'Только в военное время', 'Зависит от решения Президента'], a: 1 },
+  { type: 'single', q: 'Как называется высший судебный орган по гражданским, уголовным, административным и иным делам?', o: ['Конституционный Суд', 'Верховный Суд', 'Арбитражный Суд', 'Мировой Суд'], a: 1 },
+
+  { type: 'text', q: 'Вставьте пропущенное слово: «Российская Федерация — Россия есть демократическое федеративное правовое государство с ___________ формой правления».', answers: ['республиканской', 'республиканская'], hint: 'Прилагательное женского рода' },
+  { type: 'text', q: 'Назовите фамилию Президента РФ, при котором была принята действующая Конституция (1993 г.).', answers: ['ельцин', 'борис ельцин', 'б.н. ельцин', 'б. н. ельцин'], hint: 'Первый президент России' },
+
+  { type: 'multi', q: 'Какие из перечисленных прав относятся к личным (гражданским) правам человека? Выберите все верные.', o: ['Право на жизнь', 'Право на свободу и личную неприкосновенность', 'Право избирать и быть избранным', 'Право на свободу совести', 'Право на труд'], a: [0, 1, 3] },
+  { type: 'multi', q: 'Какие органы власти относятся к судебной ветви в РФ? Выберите все верные.', o: ['Конституционный Суд', 'Верховный Суд', 'Государственная Дума', 'Правительство', 'Арбитражный Суд'], a: [0, 1, 4] },
+
+  { type: 'match', q: 'Соотнесите возраст и возможность участия в политической жизни:', left: ['18 лет', '21 год', '35 лет'], right: ['Право быть избранным депутатом Госдумы', 'Право участвовать в референдуме', 'Право быть избранным Президентом'], a: [1, 0, 2] },
+
+  { type: 'order', q: 'Расставьте события в хронологическом порядке (используйте стрелки ↑ ↓):', items: ['Принятие Конституции РФ', 'Принятие поправок о сроке полномочий Президента (6 лет)', 'Всенародное голосование по поправкам к Конституции', 'Вступление в силу поправок о Госсовете'], correctOrder: [0, 1, 2, 3] },
+
+  { type: 'multi', q: 'Согласно Конституции РФ, носителем суверенитета и единственным источником власти в стране является… Выберите все верные формулировки.', o: ['Многонациональный народ России', 'Президент РФ', 'Государственная Дума', 'Народ, осуществляющий власть непосредственно и через органы власти'], a: [0, 3] },
+
+  { type: 'text', q: 'Расшифруйте аббревиатуру: ГД РФ. Впишите полное название органа (два слова).', answers: ['государственная дума', 'государственная дума российской федерации', 'государственная дума рф'], hint: 'Нижняя палата парламента России' },
+
+  { type: 'multi', q: 'Гражданин Н. в 19 лет хочет участвовать в выборах Президента РФ в качестве кандидата. Какие статьи Конституции ему стоит изучить, чтобы понять, почему это невозможно? Выберите все верные.', o: ['Статья 32 — право избирать и быть избранным', 'Статья 81 — требования к кандидату в Президенты', 'Статья 43 — право на образование', 'Статья 59 — защита Отечества'], a: [0, 1] },
+
+  {
+    type: 'truefalse',
+    q: 'Правда или миф? Определите каждое утверждение о Конституции РФ.',
+    items: [
+      { text: 'Конституция РФ была принята на всенародном голосовании (референдуме).', answer: true },
+      { text: 'Президент РФ может быть избран на третий срок подряд.', answer: false },
+      { text: 'Конституция РФ имеет высшую юридическую силу на всей территории страны.', answer: true }
+    ]
+  }
+];
+
+/* =========================================================================
+   СОСТОЯНИЕ И DOM-ССЫЛКИ
+   ========================================================================= */
+const $ = id => document.getElementById(id);
+
+const dom = {
+  startScreen: $('startScreen'),
+  quiz: $('quiz'),
+  result: $('result'),
+  lastNameInput: $('lastNameInput'),
+  nameInput: $('nameInput'),
+  classInput: $('classInput'),
+  startBtn: $('startBtn'),
+  progressBar: $('progressBar'),
+  counter: $('counter'),
+  score: $('score'),
+  qtype: $('qtype'),
+  questionText: $('questionText'),
+  answerArea: $('answerArea'),
+  nextBtn: $('nextBtn'),
+  whoResult: $('whoResult'),
+  finalScore: $('finalScore'),
+  verdict: $('verdict'),
+  sendStatus: $('sendStatus'),
+  diplomaCanvas: $('diplomaCanvas'),
+  downloadBtn: $('downloadBtn'),
+  reportBtn: $('reportBtn'),
+  shareBtn: $('shareBtn'),
+  retryBtn: $('retryBtn'),
+  restartBtn: $('restartBtn'),
+  gerbImg: $('gerbImg')
+};
+
+const state = {
+  current: 0,
+  score: 0,
+  answered: false,
+  userLastName: '',
+  userName: '',
+  userClass: '',
+  gerbReady: false,
+  activeQuestions: [],
+  attemptHistory: [],
+  completedAt: null
+};
+
+dom.gerbImg.addEventListener('load', () => { state.gerbReady = true; });
+dom.gerbImg.addEventListener('error', () => { state.gerbReady = false; });
+if (dom.gerbImg.complete && dom.gerbImg.naturalWidth > 0) state.gerbReady = true;
+
+/* =========================================================================
+   ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+   ========================================================================= */
+function normalize(str) {
+  return String(str).toLowerCase().trim().replace(/ё/g, 'е').replace(/\s+/g, ' ');
+}
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function createEl(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
+function makeCheckBtn(onClick) {
+  const btn = createEl('button', 'btn btn-primary check-btn', 'Проверить ответ');
+  btn.type = 'button';
+  btn.addEventListener('click', () => {
+    btn.disabled = true;
+    onClick();
+  });
+  return btn;
+}
+
+function recordAnswer(q, isCorrect, userAnswerText, correctAnswerText) {
+  state.attemptHistory.push({
+    number: state.current + 1,
+    type: TYPE_LABELS[q.type] || q.type,
+    question: q.q,
+    isCorrect,
+    userAnswer: userAnswerText,
+    correctAnswer: correctAnswerText
+  });
+}
+
+function finishQuestion() {
+  const total = state.activeQuestions.length;
+  state.score = Math.min(state.score, total);
+  dom.score.textContent = `Правильно: ${state.score}`;
+  dom.nextBtn.textContent = state.current === total - 1 ? 'Завершить викторину →' : 'Далее →';
+  dom.nextBtn.classList.remove('hidden');
+}
+
+/* =========================================================================
+   ЛОГИКА СТАРТОВОГО ЭКРАНА
+   ========================================================================= */
+// Функция проверки заполнения
+function updateStartBtn() {
+  const isFilled = 
+    dom.lastNameInput.value.trim().length > 0 &&
+    dom.nameInput.value.trim().length > 0 &&
+    dom.classInput.value.trim().length > 0;
+    
+  dom.startBtn.disabled = !isFilled;
+}
+
+// Навешиваем события на поля ввода (включая change и blur для автозаполнения)
+[dom.lastNameInput, dom.nameInput, dom.classInput].forEach(inp => {
+  inp.addEventListener('input', updateStartBtn);
+  inp.addEventListener('change', updateStartBtn);
+  inp.addEventListener('blur', updateStartBtn);
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !dom.startBtn.disabled) dom.startBtn.click();
+  });
+});
+
+// ВАЖНО: Принудительно вызываем проверку при загрузке страницы
+document.addEventListener('DOMContentLoaded', updateStartBtn);
+updateStartBtn(); // И просто в конце скрипта на всякий случай
+
+dom.startBtn.addEventListener('click', () => {
+  if (dom.startBtn.disabled) return; // Защита от клика, если кнопка не активна
+
+  state.userLastName = dom.lastNameInput.value.trim();
+  state.userName = dom.nameInput.value.trim();
+  state.userClass = dom.classInput.value.trim();
+  state.activeQuestions = shuffleArray(QUESTIONS);
+  state.attemptHistory = [];
+  state.completedAt = null;
+  state.current = 0;
+  state.score = 0;
+
+  dom.startScreen.classList.add('hidden');
+  dom.result.classList.add('hidden');
+  dom.quiz.classList.remove('hidden');
+  renderQuestion();
+});
+
+dom.nextBtn.addEventListener('click', () => {
+  if (!state.answered) return;
+  state.current++;
+  if (state.current < state.activeQuestions.length) renderQuestion();
+  else showResult();
+});
+
+dom.restartBtn.addEventListener('click', () => {
+  dom.result.classList.add('hidden');
+  dom.quiz.classList.add('hidden');
+  dom.startScreen.classList.remove('hidden');
+  updateStartBtn();
+});
+
+/* =========================================================================
+   РЕНДЕР ЗАДАНИЙ
+   ========================================================================= */
+function renderQuestion() {
+  state.answered = false;
+  const total = state.activeQuestions.length;
+  const q = state.activeQuestions[state.current];
+
+  dom.questionText.textContent = q.q;
+  dom.counter.textContent = `Задание ${state.current + 1} из ${total}`;
+  dom.score.textContent = `Правильно: ${state.score}`;
+  dom.progressBar.style.width = `${(state.current / total) * 100}%`;
+  dom.qtype.textContent = TYPE_LABELS[q.type] || '';
+  dom.nextBtn.classList.add('hidden');
+  dom.answerArea.innerHTML = '';
+
+  const renderers = {
+    single: renderSingle,
+    text: renderText,
+    multi: renderMulti,
+    match: renderMatch,
+    order: renderOrder,
+    truefalse: renderTrueFalse
+  };
+
+  renderers[q.type]?.(q, dom.answerArea);
+}
+
+function renderSingle(q, area) {
+  const box = createEl('div', 'options');
+  const buttons = q.o.map((text, i) => {
+    const btn = createEl('button', 'option', `${LETTERS[i]}) ${text}`);
+    btn.type = 'button';
+    btn.addEventListener('click', () => {
+      if (state.answered) return;
+      state.answered = true;
+      buttons.forEach(b => (b.disabled = true));
+
+      const ok = i === q.a;
+      if (ok) {
+        btn.classList.add('is-correct');
+        state.score++;
+      } else {
+        btn.classList.add('is-wrong');
+        buttons[q.a].classList.add('is-correct');
+      }
+
+      recordAnswer(
+        q,
+        ok,
+        `${LETTERS[i]}) ${q.o[i]}`,
+        `${LETTERS[q.a]}) ${q.o[q.a]}`
+      );
+      finishQuestion();
+    });
+    box.appendChild(btn);
+    return btn;
+  });
+  area.appendChild(box);
+}
+
+function renderText(q, area) {
+  if (q.hint) {
+    area.appendChild(createEl('div', 'hint', `Подсказка: ${q.hint}`));
+  }
+  const input = createEl('input', 'input');
+  input.type = 'text';
+  input.placeholder = 'Введите ответ...';
+  area.appendChild(input);
+
+  const checkBtn = makeCheckBtn(() => {
+    if (state.answered) return;
+    state.answered = true;
+    const rawVal = input.value.trim();
+    const val = normalize(rawVal);
+    const ok = Boolean(val) && q.answers.some(ans => normalize(ans) === val);
+    input.classList.add(ok ? 'is-correct' : 'is-wrong');
+    input.disabled = true;
+    if (ok) state.score++;
+
+    recordAnswer(
+      q,
+      ok,
+      rawVal || '(не заполнено)',
+      q.answers.join(' / ')
+    );
+    finishQuestion();
+  });
+
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !state.answered) checkBtn.click();
+  });
+
+  area.appendChild(checkBtn);
+}
+
+function renderMulti(q, area) {
+  const box = createEl('div', 'options');
+  const selected = new Set();
+
+  const buttons = q.o.map((text, i) => {
+    const btn = createEl('button', 'option', `☐ ${text}`);
+    btn.type = 'button';
+    btn.addEventListener('click', () => {
+      if (state.answered) return;
+      if (selected.has(i)) {
+        selected.delete(i);
+        btn.classList.remove('selected');
+        btn.textContent = `☐ ${text}`;
+      } else {
+        selected.add(i);
+        btn.classList.add('selected');
+        btn.textContent = `☑ ${text}`;
+      }
+    });
+    box.appendChild(btn);
+    return btn;
+  });
+
+  area.appendChild(box);
+  area.appendChild(makeCheckBtn(() => {
+    if (state.answered) return;
+    state.answered = true;
+    const correct = new Set(q.a);
+    const isCorrect = selected.size === correct.size && [...selected].every(x => correct.has(x));
+
+    buttons.forEach((b, i) => {
+      b.disabled = true;
+      if (correct.has(i)) b.classList.add('is-correct');
+      else if (selected.has(i)) b.classList.add('is-wrong');
+    });
+
+    if (isCorrect) state.score++;
+
+    const userList = [...selected].sort((a, b) => a - b).map(idx => q.o[idx]);
+    const correctList = [...q.a].sort((a, b) => a - b).map(idx => q.o[idx]);
+
+    recordAnswer(
+      q,
+      isCorrect,
+      userList.length ? userList.join('; ') : '(ничего не выбрано)',
+      correctList.join('; ')
+    );
+    finishQuestion();
+  }));
+}
+
+function renderMatch(q, area) {
+  const container = createEl('div');
+  const shuffledRight = shuffleArray(q.right.map((text, idx) => ({ text, idx })));
+  const selects = [];
+
+  q.left.forEach((leftText, i) => {
+    const row = createEl('div', 'match-row');
+    row.appendChild(createEl('div', 'match-left', leftText));
+
+    const sel = createEl('select', 'input match-select');
+    const placeholderOpt = document.createElement('option');
+    placeholderOpt.value = '';
+    placeholderOpt.textContent = '— выберите —';
+    sel.appendChild(placeholderOpt);
+
+    shuffledRight.forEach(item => {
+      const opt = document.createElement('option');
+      opt.value = String(item.idx);
+      opt.textContent = item.text;
+      sel.appendChild(opt);
+    });
+
+    selects.push(sel);
+    row.appendChild(sel);
+    container.appendChild(row);
+  });
+
+  area.appendChild(container);
+  area.appendChild(makeCheckBtn(() => {
+    if (state.answered) return;
+    state.answered = true;
+    let allOk = true;
+    const userPairs = [];
+    const rightPairs = [];
+
+    selects.forEach((sel, i) => {
+      const val = sel.value === '' ? -1 : Number(sel.value);
+      const ok = val === q.a[i];
+      sel.classList.add(ok ? 'is-correct' : 'is-wrong');
+      sel.disabled = true;
+      if (!ok) allOk = false;
+
+      const chosenRightText = val >= 0 && q.right[val] ? q.right[val] : '(не выбрано)';
+      const expectedRightText = q.right[q.a[i]] || '';
+      userPairs.push(`${q.left[i]} → ${chosenRightText}`);
+      rightPairs.push(`${q.left[i]} → ${expectedRightText}`);
+    });
+
+    if (allOk) state.score++;
+
+    recordAnswer(
+      q,
+      allOk,
+      userPairs.join(' | '),
+      rightPairs.join(' | ')
+    );
+    finishQuestion();
+  }));
+}
+
+function renderOrder(q, area) {
+  area.appendChild(createEl('div', 'hint', 'Расположите события в хронологическом порядке с помощью стрелок'));
+  const list = createEl('div', 'order-list');
+
+  let orderIndices = shuffleArray(q.items.map((_, i) => i));
+  if (orderIndices.every((v, idx) => v === q.correctOrder[idx]) && orderIndices.length > 1) {
+    [orderIndices[0], orderIndices[1]] = [orderIndices[1], orderIndices[0]];
+  }
+
+  const rowRefs = [];
+
+  function rebuildList() {
+    list.innerHTML = '';
+    rowRefs.length = 0;
+
+    orderIndices.forEach((itemIdx, pos) => {
+      const item = createEl('div', 'order-item');
+      const num = createEl('div', 'order-num', String(pos + 1));
+      const text = createEl('div', 'order-text', q.items[itemIdx]);
+      const controls = createEl('div', 'order-controls');
+
+      const upBtn = createEl('button', 'arrow-btn', '↑');
+      upBtn.type = 'button';
+      upBtn.disabled = pos === 0 || state.answered;
+      upBtn.addEventListener('click', () => {
+        if (state.answered || pos === 0) return;
+        [orderIndices[pos - 1], orderIndices[pos]] = [orderIndices[pos], orderIndices[pos - 1]];
+        rebuildList();
+      });
+
+      const downBtn = createEl('button', 'arrow-btn', '↓');
+      downBtn.type = 'button';
+      downBtn.disabled = pos === orderIndices.length - 1 || state.answered;
+      downBtn.addEventListener('click', () => {
+        if (state.answered || pos === orderIndices.length - 1) return;
+        [orderIndices[pos], orderIndices[pos + 1]] = [orderIndices[pos + 1], orderIndices[pos]];
+        rebuildList();
+      });
+
+      controls.append(upBtn, downBtn);
+      item.append(num, text, controls);
+      list.appendChild(item);
+      rowRefs.push({ item, upBtn, downBtn, itemIdx });
+    });
+  }
+
+  rebuildList();
+  area.appendChild(list);
+
+  area.appendChild(makeCheckBtn(() => {
+    if (state.answered) return;
+    state.answered = true;
+    let allOk = true;
+    const userSeq = [];
+    const correctSeq = [];
+
+    rowRefs.forEach(({ item, upBtn, downBtn, itemIdx }, pos) => {
+      upBtn.disabled = true;
+      downBtn.disabled = true;
+      const ok = itemIdx === q.correctOrder[pos];
+      item.classList.add(ok ? 'is-correct' : 'is-wrong');
+      if (!ok) allOk = false;
+
+      userSeq.push(`${pos + 1}. ${q.items[itemIdx]}`);
+      correctSeq.push(`${pos + 1}. ${q.items[q.correctOrder[pos]]}`);
+    });
+
+    if (allOk) state.score++;
+
+    recordAnswer(
+      q,
+      allOk,
+      userSeq.join(' | '),
+      correctSeq.join(' | ')
+    );
+    finishQuestion();
+  }));
+}
+
+function renderTrueFalse(q, area) {
+  const chosen = new Array(q.items.length).fill(null);
+  const rows = [];
+
+  q.items.forEach((entry, idx) => {
+    const row = createEl('div', 'tf-row');
+    row.appendChild(createEl('div', 'tf-text', entry.text));
+
+    const actions = createEl('div', 'tf-actions');
+    const trueBtn = createEl('button', 'tf-btn', 'Правда');
+    trueBtn.type = 'button';
+    const falseBtn = createEl('button', 'tf-btn', 'Миф');
+    falseBtn.type = 'button';
+
+    function selectVal(val) {
+      if (state.answered) return;
+      chosen[idx] = val;
+      trueBtn.classList.toggle('selected', val === true);
+      falseBtn.classList.toggle('selected', val === false);
+    }
+
+    trueBtn.addEventListener('click', () => selectVal(true));
+    falseBtn.addEventListener('click', () => selectVal(false));
+
+    actions.append(trueBtn, falseBtn);
+    row.appendChild(actions);
+    area.appendChild(row);
+    rows.push({ row, trueBtn, falseBtn, answer: entry.answer, text: entry.text });
+  });
+
+  area.appendChild(makeCheckBtn(() => {
+    if (state.answered) return;
+    state.answered = true;
+    let allOk = true;
+    const userSummary = [];
+    const rightSummary = [];
+
+    rows.forEach(({ row, trueBtn, falseBtn, answer, text }, idx) => {
+      trueBtn.disabled = true;
+      falseBtn.disabled = true;
+      const ok = chosen[idx] === answer;
+      row.classList.add(ok ? 'is-correct' : 'is-wrong');
+      if (!ok) allOk = false;
+
+      const userLabel = chosen[idx] === true ? 'Правда' : chosen[idx] === false ? 'Миф' : 'Не выбрано';
+      const rightLabel = answer ? 'Правда' : 'Миф';
+      userSummary.push(`«${text}» — ${userLabel}`);
+      rightSummary.push(`«${text}» — ${rightLabel}`);
+    });
+
+    if (allOk) state.score++;
+
+    recordAnswer(
+      q,
+      allOk,
+      userSummary.join(' | '),
+      rightSummary.join(' | ')
+    );
+    finishQuestion();
+  }));
+}
+
+/* =========================================================================
+   РЕЗУЛЬТАТЫ, ОТПРАВКА, ОТЧЁТ И ГРАМОТА
+   ========================================================================= */
+function getVerdict(pct) {
+  if (pct >= 90) return 'Блестящий результат! Вы отлично знаете Конституцию РФ.';
+  if (pct >= 70) return 'Хороший результат! Уверенное знание основного закона страны.';
+  if (pct >= 50) return 'Неплохо! Есть над чем поработать, но база уже есть.';
+  return 'Стоит освежить знания о Конституции РФ и попробовать ещё раз!';
+}
+
+function formatDateTime(dateObj) {
+  const d = dateObj || new Date();
+  return d.toLocaleString('ru-RU', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  });
+}
+
+function buildReportText() {
+  const total = state.activeQuestions.length || QUESTIONS.length;
+  const pct = total ? Math.round((state.score / total) * 100) : 0;
+  const dtStr = state.completedAt || formatDateTime(new Date());
+  const correctItems = state.attemptHistory.filter(item => item.isCorrect);
+  const wrongItems = state.attemptHistory.filter(item => !item.isCorrect);
+
+  const lines = [
+    '====================================================================',
+    'ОТЧЁТ О ПРОХОЖДЕНИИ ОНЛАЙН-ВИКТОРИНЫ «ДЕНЬ КОНСТИТУЦИИ РФ»',
+    '====================================================================',
+    `Дата и время прохождения: ${dtStr}`,
+    `Участник: ${state.userLastName} ${state.userName}`,
+    `Класс: ${state.userClass}`,
+    `Баллы: ${state.score} из ${total}`,
+    `Процент правильных вопросов: ${pct}%`,
+    `Правильно отвечено: ${correctItems.length} | Ошибок / неверно: ${wrongItems.length}`,
+    '',
+    '--------------------------------------------------------------------',
+    'ДЕТАЛИЗАЦИЯ ПО ВСЕМ ЗАДАНИЯМ',
+    '--------------------------------------------------------------------'
+  ];
+
+  state.attemptHistory.forEach(item => {
+    lines.push(
+      `Задание №${item.number} [${item.type}] — ${item.isCorrect ? 'ВЕРНО' : 'НЕВЕРНО'}`,
+      `Вопрос: ${item.question}`,
+      `Ваш ответ: ${item.userAnswer}`
+    );
+    if (!item.isCorrect) {
+      lines.push(`Эталон / верный ответ: ${item.correctAnswer}`);
+    }
+    lines.push('--------------------------------------------------------------------');
+  });
+
+  lines.push(
+    '',
+    'СВОДКА: ПРАВИЛЬНО ОТВЕЧЕННЫЕ ЗАДАНИЯ',
+    correctItems.length
+      ? correctItems.map(i => `• №${i.number}: ${i.question}`).join('\n')
+      : '• Нет правильно отвеченных заданий',
+    '',
+    'СВОДКА: НЕВЕРНО ОТВЕЧЕННЫЕ ЗАДАНИЯ',
+    wrongItems.length
+      ? wrongItems.map(i => `• №${i.number}: ${i.question} (ваш ответ: ${i.userAnswer})`).join('\n')
+      : '• Все задания выполнены верно!'
+  );
+
+  return '\uFEFF' + lines.join('\n');
+}
+
+function downloadReport() {
+  const reportContent = buildReportText();
+  const blob = new Blob([reportContent], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const safeLast = (state.userLastName || 'участник').replace(/[^\wа-яА-ЯёЁ-]/g, '_');
+  const safeName = (state.userName || '').replace(/[^\wа-яА-ЯёЁ-]/g, '_');
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `отчёт_викторина_${safeLast}_${safeName}.txt`.replace(/_+\.txt$/, '.txt');
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function setSendStatus(mode, text) {
+  dom.sendStatus.className = `send-status ${mode}`;
+  dom.sendStatus.innerHTML = '';
+
+  if (mode === 'loading') {
+    dom.sendStatus.appendChild(createEl('div', 'spinner'));
+  }
+
+  const prefix = mode === 'ok' ? '✓ ' : mode === 'err' ? '⚠ ' : '';
+  dom.sendStatus.appendChild(createEl('span', '', `${prefix}${text}`));
+  dom.retryBtn.classList.toggle('hidden', mode !== 'err');
+}
+
+async function sendToGoogle(payload) {
+  if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes('ВСТАВЬТЕ')) {
+    return { ok: false, skipped: true };
+  }
+  try {
+    await fetch(GOOGLE_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ ...payload, secret: SECRET })
+    });
+    return { ok: true };
+  } catch (err) {
+    console.error('Ошибка отправки результата:', err);
+    return { ok: false, error: err };
+  }
+}
+
+async function trySend() {
+  const total = state.activeQuestions.length || QUESTIONS.length;
+  const pct = total ? Math.round((state.score / total) * 100) : 0;
+  setSendStatus('loading', 'Отправляем результат…');
+  const res = await sendToGoogle({
+    lastName: state.userLastName,
+    name: state.userName,
+    cls: state.userClass,
+    score: state.score,
+    total,
+    percent: pct,
+    completedAt: state.completedAt || formatDateTime(new Date())
+  });
+
+  if (res.skipped) {
+    dom.sendStatus.classList.add('hidden');
+    dom.retryBtn.classList.add('hidden');
+    return;
+  }
+
+  dom.sendStatus.classList.remove('hidden');
+  if (res.ok) {
+    setSendStatus('ok', 'Результат отправлен в общую статистику');
+  } else {
+    setSendStatus('err', 'Не удалось отправить результат. Проверьте интернет.');
+  }
+}
+
+function drawDiploma() {
+  const total = state.activeQuestions.length || QUESTIONS.length;
+  const canvas = dom.diplomaCanvas;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  const pct = Math.round((state.score / total) * 100);
+
+  ctx.clearRect(0, 0, w, h);
+
+  const bg = ctx.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0, '#fffdf7');
+  bg.addColorStop(1, '#f4f7ff');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.strokeStyle = '#0039a6';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(26, 26, w - 52, h - 52);
+
+  ctx.strokeStyle = '#d52b1e';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(42, 42, w - 84, h - 84);
+
+  const stripeW = (w - 160) / 3;
+  const colors = ['#ffffff', '#0039a6', '#d52b1e'];
+  colors.forEach((col, i) => {
+    ctx.fillStyle = col;
+    ctx.fillRect(80 + i * stripeW, 64, stripeW, 10);
+    ctx.strokeStyle = '#ddd';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(80 + i * stripeW, 64, stripeW, 10);
+  });
+
+  if (state.gerbReady) {
+    try {
+      ctx.drawImage(dom.gerbImg, w / 2 - 42, 90, 84, 84);
+    } catch {
+      // Игнорируем ошибку отрисовки изображения
+    }
+  }
+
+  const titleY = state.gerbReady ? 220 : 155;
+  ctx.fillStyle = '#0039a6';
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 46px "Segoe UI", Arial, sans-serif';
+  ctx.fillText('ГРАМОТА', w / 2, titleY);
+
+  ctx.fillStyle = '#555';
+  ctx.font = '22px "Segoe UI", Arial, sans-serif';
+  ctx.fillText('Участнику викторины ко Дню Конституции РФ', w / 2, titleY + 44);
+
+  ctx.fillStyle = '#111';
+  ctx.font = 'bold 38px "Segoe UI", Arial, sans-serif';
+  ctx.fillText(`${state.userLastName} ${state.userName}`, w / 2, titleY + 115);
+
+  ctx.fillStyle = '#444';
+  ctx.font = '24px "Segoe UI", Arial, sans-serif';
+  ctx.fillText(`Класс: ${state.userClass}`, w / 2, titleY + 155);
+
+  ctx.fillStyle = '#d52b1e';
+  ctx.font = 'bold 34px "Segoe UI", Arial, sans-serif';
+  ctx.fillText(`Результат: ${state.score} из ${total} (${pct}%)`, w / 2, titleY + 225);
+
+  ctx.fillStyle = '#333';
+  ctx.font = '21px "Segoe UI", Arial, sans-serif';
+  ctx.fillText(getVerdict(pct), w / 2, titleY + 275);
+
+  const dateStr = new Date().toLocaleDateString('ru-RU');
+  ctx.fillStyle = '#777';
+  ctx.font = '18px "Segoe UI", Arial, sans-serif';
+  ctx.fillText(`Дата прохождения: ${dateStr}`, w / 2, h - 68);
+}
+
+function showResult() {
+  state.completedAt = formatDateTime(new Date());
+  const total = state.activeQuestions.length || QUESTIONS.length;
+  dom.progressBar.style.width = '100%';
+  dom.quiz.classList.add('hidden');
+  dom.result.classList.remove('hidden');
+
+  const pct = Math.round((state.score / total) * 100);
+  dom.whoResult.textContent = `${state.userLastName} ${state.userName}, ${state.userClass}`;
+  dom.finalScore.textContent = `${state.score} / ${total}`;
+  dom.verdict.textContent = getVerdict(pct);
+
+  drawDiploma();
+  trySend();
+}
+
+dom.retryBtn.addEventListener('click', trySend);
+dom.reportBtn.addEventListener('click', downloadReport);
+
+dom.downloadBtn.addEventListener('click', () => {
+  drawDiploma();
+  try {
+    const link = document.createElement('a');
+    link.download = `грамота_${state.userLastName}_${state.userName}.png`;
+    link.href = dom.diplomaCanvas.toDataURL('image/png');
+    link.click();
+  } catch {
+    setSendStatus('err', 'Не удалось сохранить PNG: запустите страницу через локальный сервер (не file://).');
+  }
+});
+
+dom.shareBtn.addEventListener('click', () => {
+  const total = state.activeQuestions.length || QUESTIONS.length;
+  const text = encodeURIComponent(
+    `Я прошёл викторину ко Дню Конституции РФ и набрал ${state.score} из ${total} баллов!`
+  );
+  const url = encodeURIComponent(window.location.href);
+  window.open(`https://vk.com/share.php?url=${url}&title=${text}`, '_blank', 'noopener,noreferrer');
+});
+</script>
+</body>
+</html>
